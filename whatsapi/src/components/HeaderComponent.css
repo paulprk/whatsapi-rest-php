@@ -1,0 +1,17 @@
+.header {
+    padding: 16px;
+    border-bottom: 1px solid #7a99ff;
+}
+
+.header-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: inherit;
+}
+
+.header-logo {
+    width: 44px;
+    height: 45px;
+}

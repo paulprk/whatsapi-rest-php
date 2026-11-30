@@ -1,0 +1,11 @@
+.navbar {
+    display: flex;
+    gap: 24px;
+    padding: 16px;
+    border-bottom: 1px solid #7a99ff;
+}
+
+.navbar-link {
+    text-decoration: none;
+    color: inherit;
+}
