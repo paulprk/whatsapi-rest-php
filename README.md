@@ -12,7 +12,7 @@ Primera entrega: API REST con Slim 4
 
 ## Tecnologías y librerías externas
 
-El proyecto corre en contenedores Docker (PHP 8, MySQL 8 y phpMyAdmin). Las librerías de PHP se instalan con Composer y son solo dos; el resto son dependencias que Composer trae automáticamente.
+El proyecto corre en contenedores Docker (PHP 8.5, MySQL 8 y phpMyAdmin). Las librerías de PHP se instalan con Composer y son solo dos; el resto son dependencias que Composer trae automáticamente.
 
 | Librería | Versión instalada | Para qué se usa |
 |---|---|---|
@@ -218,13 +218,21 @@ y usar `{{token}}` como valor del header `Authorization` en el resto de los pedi
 
 ```
 slim/
-├── index.php          Configuración de Slim y carga de las rutas
-├── db.php             Conexión a la base con PDO
-├── middleware.php     Autenticación por token
-├── auth.php           Rutas /login y /logout
-├── users.php          Rutas de /usuarios
-├── chats.php          Rutas de /chats y de la historia de mensajes
-├── mensajes.php       Ruta DELETE /mensajes/{message_id}
-├── validaciones.php   Funciones de validación y de permisos
-└── composer.json      Dependencias
+├── public/
+│   └── index.php            Punto de entrada: configura Slim y carga el resto
+├── src/
+│   ├── config/
+│   │   └── db.php           Conexión a la base con PDO
+│   ├── middleware/
+│   │   └── middleware.php   Autenticación por token
+│   ├── routes/
+│   │   ├── auth.php         Rutas /login y /logout
+│   │   ├── users.php        Rutas de /usuarios
+│   │   ├── chats.php        Rutas de /chats y de la historia de mensajes
+│   │   └── mensajes.php     Ruta DELETE /mensajes/{message_id}
+│   └── utils/
+│       └── validaciones.php Funciones de validación y de permisos
+└── composer.json            Dependencias
 ```
+
+Solo la carpeta `public/` queda expuesta por el servidor (`php -S 0.0.0.0:80 -t public`), así que el código de `src/` y de `vendor/` no se puede pedir desde el navegador. La imagen de PHP está fijada en la versión 8.5 (`php:8.5-fpm-alpine`), con la que se probó el proyecto.

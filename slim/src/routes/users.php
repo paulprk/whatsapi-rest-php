@@ -8,8 +8,8 @@ use Slim\Factory\AppFactory;
 /** @var \Closure $authMiddleware */
 /** @var \Closure $authOpcional */
 
-require_once __DIR__ . '/db.php';
-require_once __DIR__ . '/validaciones.php';
+require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../utils/validaciones.php';
 
 $app->post('/usuarios', function (Request $request, Response $response) {
     $data = $request->getParsedBody();

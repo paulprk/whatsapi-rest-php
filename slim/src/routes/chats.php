@@ -5,8 +5,8 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 /** @var \Slim\App $app */
 /** @var \Closure $authMiddleware */
 
-require_once __DIR__ . '/db.php';
-require_once __DIR__ . '/validaciones.php';
+require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../utils/validaciones.php';
 
 /** Escribe una respuesta JSON manteniendo el estilo del resto de la API. */
 function responderChat(Response $response, array $datos, int $status = 200): Response

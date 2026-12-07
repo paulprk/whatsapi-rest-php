@@ -5,8 +5,8 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 
 /** @var \Slim\App $app */
 /** @var \Closure $authMiddleware */
-require_once __DIR__ . '/db.php';
-require_once __DIR__ . "/validaciones.php";
+require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . "/../utils/validaciones.php";
 
 //recibe username y password, genera un token de 5 min de expiracion
 $app->post('/login',function (Request $request,Response $response) {

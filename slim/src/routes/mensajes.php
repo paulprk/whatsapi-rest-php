@@ -6,8 +6,8 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 /** @var \Closure $authMiddleware */
 /** @var \Slim\App $app */
 
-require_once __DIR__ . '/db.php';
-require_once __DIR__ . '/validaciones.php';
+require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../utils/validaciones.php';
 
 function responder(Response $response, array $datos, int $status = 200): Response
 {

@@ -4,8 +4,8 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Factory\AppFactory;
 
-require __DIR__ . '/vendor/autoload.php';   //carga slim
-//require __DIR__ . '/db.php';
+require __DIR__ . '/../vendor/autoload.php';   //carga slim
+//require __DIR__ . '/../src/config/db.php';
 
 
 $app = AppFactory::create();        //crea la app
@@ -28,10 +28,10 @@ $app->add( function ($request, $handler) {
 });
 
 // carga endpoints
-require_once __DIR__ . '/middleware.php';
-require_once __DIR__ . '/auth.php';
-require_once __DIR__ . '/users.php';
-require_once __DIR__ . '/chats.php';
-require_once __DIR__ . '/mensajes.php';
+require_once __DIR__ . '/../src/middleware/middleware.php';
+require_once __DIR__ . '/../src/routes/auth.php';
+require_once __DIR__ . '/../src/routes/users.php';
+require_once __DIR__ . '/../src/routes/chats.php';
+require_once __DIR__ . '/../src/routes/mensajes.php';
 
 $app->run();

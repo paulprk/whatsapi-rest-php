@@ -4,7 +4,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Server\RequestHandlerInterface as RequestHandler;
 
-require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/../config/db.php';
 
 function buscarUsuarioPorToken($token)
 {
