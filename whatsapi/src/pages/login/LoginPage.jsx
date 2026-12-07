@@ -1,4 +1,4 @@
-import '../auth.css'
+import '../../assets/styles/auth.css'
 
 function LoginPage() {
     return (
