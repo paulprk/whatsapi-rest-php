@@ -90,15 +90,15 @@ function EditarUsuarioPage({ usuario, onActualizar }) {
                     {errores.nombre && <p className="error">{errores.nombre}</p>}
                 </label>
 
-                <label>
-                    Perfil Publico
+                <label className="form-check">
                     <input
                         type="checkbox"
                         checked={esPublico}
                         onChange={(e) => setEsPublico(e.target.checked)}
                     />
-                    {errores.es_publico && <p className="error">{errores.es_publico}</p>}
+                    Perfil Público
                 </label>
+                {errores.es_publico && <p className="error">{errores.es_publico}</p>}
 
                 <label>
                     Contraseña

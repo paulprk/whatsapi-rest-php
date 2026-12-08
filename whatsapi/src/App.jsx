@@ -35,10 +35,10 @@ function App() {
       <HeaderComponent />
       <NavBarComponent usuario={usuario} onLogout={handleLogout} />
       <Routes>
-        <Route path="/" element={<StatPage />} />
         <Route path="/registro" element={<RegistroPage />} />
         <Route path="/login" element={<LoginPage onLogin={setUsuario} />} />
         <Route path="/editar/:id" element={<EditarUsuarioPage usuario={usuario} onActualizar={setUsuario} />} />
+        <Route path="/" element={<StatPage usuario={usuario} />} />
       </Routes>
       <FooterComponent />
       <ToastContainer />

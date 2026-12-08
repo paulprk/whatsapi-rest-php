@@ -1,6 +1,7 @@
 .header {
     padding: 16px;
-    border-bottom: 1px solid #7a99ff;
+    background-color: var(--verde-oscuro);
+    color: white;
 }
 
 .header-link {
@@ -14,4 +15,7 @@
 .header-logo {
     width: 44px;
     height: 45px;
+    background-color: rgb(255, 255, 255);
+    border-radius: 40%;
+    padding: 4px;
 }
