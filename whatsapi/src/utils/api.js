@@ -17,4 +17,17 @@ api.interceptors.request.use((config) => {
     return config
 })
 
+//si la API dice que el token expiro, cerrar sesion y mandar al login
+api.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        if (error.response && error.response.status === 401 && error.response.data.token){ 
+            localStorage.removeItem('token')
+            localStorage.removeItem('usuario')
+            window.location.href = '/login'
+        }
+        return Promise.reject(error)
+    }
+)
+
 export default api
