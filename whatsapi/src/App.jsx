@@ -9,6 +9,7 @@ import NavBarComponent from './components/NavBarComponent'
 import { useState } from 'react'
 import { toast } from 'react-toastify'
 import api from './utils/api'
+import EditarUsuarioPage from './pages/editar/EditarUsuarioPage'
 
 
 function App() {
@@ -37,6 +38,7 @@ function App() {
         <Route path="/" element={<StatPage />} />
         <Route path="/registro" element={<RegistroPage />} />
         <Route path="/login" element={<LoginPage onLogin={setUsuario} />} />
+        <Route path="/editar/:id" element={<EditarUsuarioPage usuario={usuario} onActualizar={setUsuario} />} />
       </Routes>
       <FooterComponent />
       <ToastContainer />

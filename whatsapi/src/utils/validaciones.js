@@ -64,3 +64,21 @@ export function validarRegistro(datos) {
     if (ePassword) errores.password = ePassword
     return errores
 }
+
+export function validarEdicion(datos) {
+    const errores = {}
+
+    const eNombre = validarNombre(datos.nombre)
+    if (eNombre) errores.nombre = eNombre
+
+    //la contraseña solo se valida si quiere cambiarla
+    if (datos.password !== '' || datos.repetir !== '') {
+        const ePassword = validarPassword(datos.password)
+        if (ePassword) errores.password = ePassword
+
+        if (datos.password !== datos.repetir) {
+            errores.repetir = 'Las contraseñas no coinciden'
+        }
+    }
+    return errores
+}
