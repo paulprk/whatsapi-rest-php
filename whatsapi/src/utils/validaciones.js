@@ -17,7 +17,7 @@ export function validarUsername(username) {
 export function validarNombre(nombre) {
     const limpio = nombre.trim()
     if (limpio === '' || limpio === '@') {
-        return "El nombre no puede estar vacio"
+        return "El nombre no puede estar vacio ni ser solo @"
     }
 
     if (limpio.length > 30) {
