@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import api from '../../utils/api'
@@ -30,14 +30,40 @@ function ChatsPage({ usuario }) {
     const cargandoHistoriaRef = useRef(false)
     const historiaRequestRef = useRef(0)
 
-    const cargarChats = async () => {
+    const cargarChats = useCallback(async () => {
         try {
             const res = await api.get('/chats')
             setChats(res.data.chats || [])
         } catch {
             toast.error('No se pudieron cargar los chats')
         }
-    }
+    }, [])
+
+    const cargarHistoria = useCallback(async (chat, nuevoOffset) => {
+        const id = obtenerOtroId(chat, usuario?.id)
+        if (!id || (nuevoOffset > 0 && cargandoHistoriaRef.current)) return
+        const requestId = historiaRequestRef.current + 1
+        historiaRequestRef.current = requestId
+        cargandoHistoriaRef.current = true
+        try {
+            const res = await api.get(`/chats/${id}/historia/5`, {
+                params: { offset: nuevoOffset },
+            })
+            if (requestId !== historiaRequestRef.current) return
+            const nuevos = res.data.mensajes || []
+            setMensajes((actuales) => nuevoOffset === 0 ? nuevos : [...nuevos, ...actuales])
+            offsetRef.current = nuevoOffset
+            setHayMasMensajes(nuevos.length === 5)
+        } catch {
+            if (requestId === historiaRequestRef.current) {
+                toast.error('No se pudo cargar la conversación')
+            }
+        } finally {
+            if (requestId === historiaRequestRef.current) {
+                cargandoHistoriaRef.current = false
+            }
+        }
+    }, [usuario?.id])
 
     useEffect(() => {
         if (!usuario) {
@@ -48,7 +74,13 @@ function ChatsPage({ usuario }) {
         api.get('/usuarios', { params: { order: 'asc' } })
             .then((res) => setUsuarios(res.data.usuarios || []))
             .catch(() => setUsuarios([]))
-    }, [usuario])
+
+        const intervaloChats = window.setInterval(() => {
+            if (!document.hidden) cargarChats()
+        }, 5000)
+
+        return () => window.clearInterval(intervaloChats)
+    }, [usuario, navigate, cargarChats])
 
     const otroId = obtenerOtroId(seleccionado, usuario?.id)
 
@@ -88,7 +120,7 @@ function ChatsPage({ usuario }) {
                 esta_bloqueado: 0,
             })
         }
-    }, [params, chats, usuarios, usuario])
+    }, [params, chats, usuarios, usuario, seleccionado])
 
     useEffect(() => {
         if (!seleccionado || seleccionado.esNuevo) {
@@ -105,33 +137,13 @@ function ChatsPage({ usuario }) {
         historiaRequestRef.current += 1
         cargandoHistoriaRef.current = false
         cargarHistoria(seleccionado, 0)
-    }, [seleccionado])
 
-    const cargarHistoria = async (chat, nuevoOffset) => {
-        const id = obtenerOtroId(chat, usuario?.id)
-        if (!id || (nuevoOffset > 0 && cargandoHistoriaRef.current)) return
-        const requestId = historiaRequestRef.current + 1
-        historiaRequestRef.current = requestId
-        cargandoHistoriaRef.current = true
-        try {
-            const res = await api.get(`/chats/${id}/historia/5`, {
-                params: { offset: nuevoOffset },
-            })
-            if (requestId !== historiaRequestRef.current) return
-            const nuevos = res.data.mensajes || []
-            setMensajes((actuales) => nuevoOffset === 0 ? nuevos : [...nuevos, ...actuales])
-            offsetRef.current = nuevoOffset
-            setHayMasMensajes(nuevos.length === 5)
-        } catch {
-            if (requestId === historiaRequestRef.current) {
-                toast.error('No se pudo cargar la conversación')
-            }
-        } finally {
-            if (requestId === historiaRequestRef.current) {
-                cargandoHistoriaRef.current = false
-            }
-        }
-    }
+        const intervaloHistoria = window.setInterval(() => {
+            if (!document.hidden) cargarHistoria(seleccionado, 0)
+        }, 5000)
+
+        return () => window.clearInterval(intervaloHistoria)
+    }, [seleccionado, cargarHistoria])
 
     const handleCargarAnteriores = () => {
         if (!seleccionado || seleccionado.esNuevo || !hayMasMensajes) return
