@@ -35,10 +35,16 @@ npm run dev
 - boton Z: sin sesion lleva al login; con sesion lleva a /chats?usuario=ID
 
 ## Como se borran los mensajes
-(Matias)
+- Cada burbuja propia incluye el botón `Eliminar`.
+- El usuario debe confirmar antes de que la interfaz llame a `DELETE /mensajes/{id}`.
+
+## Bloqueo de chats
+- Los chats bloqueados aparecen en gris y no se pueden abrir desde la lista.
+- El botón `Desbloquear` del elemento bloqueado permite reactivarlo.
 
 ## Cambios en la API
 (matias)
+
 
 ## Estructura del proyecto
 ```

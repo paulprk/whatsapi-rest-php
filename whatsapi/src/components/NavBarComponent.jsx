@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import './NavBarComponent.css'
+import '../assets/styles/NavBarComponent.css'
 
 function NavBarComponent({ usuario, onLogout }) {
     return (

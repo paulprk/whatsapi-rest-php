@@ -1,0 +1,236 @@
+.chats-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: 600px;
+    padding: 0;
+}
+
+.lista-chats {
+    border-right: 1px solid #ddd;
+    background: #f8f8f8;
+    padding: 12px;
+}
+
+.lista-chats h2 {
+    margin: 8px 0 12px;
+}
+
+.chat-row {
+    position: relative;
+    margin-bottom: 6px;
+}
+
+.chat-item {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+    padding: 12px;
+    margin-bottom: 0;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+}
+
+.chat-item span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #666;
+}
+
+.chat-item.activo {
+    border-color: var(--verde);
+}
+
+.chat-item.bloqueado {
+    background: #d8d8d8;
+    color: #777;
+    cursor: not-allowed;
+}
+
+.desbloquear-chat {
+    width: 100%;
+    margin-top: 4px;
+    padding: 6px 10px;
+    border: 1px solid #777;
+    border-radius: 6px;
+    background: white;
+    cursor: pointer;
+}
+
+.panel-chat {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.chat-vacio {
+    margin: auto;
+    color: #777;
+}
+
+.chat-header {
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    position: relative;
+}
+
+.chat-header h2 {
+    flex: 1;
+    margin: 0;
+}
+
+.chat-header button {
+    cursor: pointer;
+}
+
+.menu-puntos {
+    border: 0;
+    background: transparent;
+    font-size: 24px;
+}
+
+.menu-chat {
+    position: absolute;
+    right: 10px;
+    top: 58px;
+    z-index: 5;
+    width: 260px;
+    padding: 12px;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.15);
+}
+
+.menu-chat button,
+.acciones-admin button,
+.acciones-solicitud button {
+    padding: 7px 10px;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    background: white;
+}
+
+.datos-chat,
+.acciones-admin {
+    display: grid;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.datos-chat label {
+    display: grid;
+    gap: 4px;
+}
+
+.datos-chat input {
+    padding: 6px;
+}
+
+.datos-chat small {
+    color: #b00020;
+}
+
+.selector-color {
+    display: flex;
+    gap: 6px;
+}
+
+.selector-color input[type="color"] {
+    width: 46px;
+}
+
+.mensajes {
+    height: 430px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    background: #ece5dd;
+}
+
+.mensaje {
+    max-width: 68%;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: white;
+}
+
+.mensaje.propio {
+    align-self: flex-end;
+    background: #dcf8c6;
+}
+
+.mensaje.contacto {
+    align-self: flex-start;
+}
+
+.mensaje small {
+    color: #667;
+}
+
+.eliminar-mensaje {
+    align-self: flex-end;
+    border: 0;
+    background: transparent;
+    color: #a00;
+    cursor: pointer;
+}
+
+.form-mensaje {
+    padding: 10px;
+    background: #f0f0f0;
+}
+
+.entrada-mensaje {
+    display: flex;
+    gap: 8px;
+}
+
+.entrada-mensaje input {
+    flex: 1;
+    padding: 10px;
+}
+
+.entrada-mensaje button,
+.acciones-solicitud button {
+    background: var(--verde);
+    color: white;
+    border: 0;
+    border-radius: 6px;
+}
+
+.entrada-mensaje button:disabled {
+    background: #aaa;
+}
+
+.acciones-solicitud {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.chat-bloqueado {
+    margin: 0;
+    padding: 16px;
+    background: #ddd;
+    text-align: center;
+    color: #777;
+}
+
+@media (max-width: 700px) {
+    .chats-layout {
+        grid-template-columns: 210px 1fr;
+    }
+}

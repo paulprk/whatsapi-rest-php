@@ -140,8 +140,13 @@ function validarNombreChat($nombre): ?string
  */
 function validarDescripcionChat($descripcion): ?string
 {
-    if (!is_string($descripcion) || trim($descripcion) === ''
-        || mb_strlen($descripcion) < 20 || mb_strlen($descripcion) > 40
+    if (!is_string($descripcion)) {
+        return 'Debe contener entre 20 y 40 letras, numeros o espacios';
+    }
+    if (trim($descripcion) === '') {
+        return null;
+    }
+    if (mb_strlen($descripcion) < 20 || mb_strlen($descripcion) > 40
         || !preg_match('/^[\p{L}\p{N} ]+$/u', $descripcion)) {
         return 'Debe contener entre 20 y 40 letras, numeros o espacios';
     }

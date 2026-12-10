@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import logo from '../assets/images/logo.png'
-import './HeaderComponent.css'
+import '../assets/styles/HeaderComponent.css'
 
 function HeaderComponent() {
     return (

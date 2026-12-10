@@ -1,4 +1,4 @@
-import './FooterComponent.css'
+import '../assets/styles/FooterComponent.css'
 
 function FooterComponent() {
     const anio = new Date().getFullYear()

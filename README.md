@@ -164,7 +164,7 @@ Un chat une a dos usuarios (`creado_por` y `usuario_id`) y se busca sin importar
 | `nombre` | Letras, números y espacios. Entre 3 y 15 caracteres |
 | `descripcion` | Letras, números y espacios. Entre 20 y 40 caracteres |
 | `color` | Hexadecimal de 3 o 6 dígitos con `#`, por ejemplo `#F80` o `#FF8800` |
-| `esta_bloqueado` | `true` o `false`. Una vez bloqueado, un chat **no se puede desbloquear** (409) |
+| `esta_bloqueado` | `true` o `false`. Puede bloquearse y desbloquearse mientras participe el usuario |
 
 Si no existe un chat entre el usuario logueado y `user_id`, responde 404.
 

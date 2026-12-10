@@ -10,6 +10,7 @@ import { useState } from 'react'
 import { toast } from 'react-toastify'
 import api from './utils/api'
 import EditarUsuarioPage from './pages/editar/EditarUsuarioPage'
+import ChatsPage from './pages/chats/ChatsPage'
 
 
 function App() {
@@ -38,6 +39,7 @@ function App() {
         <Route path="/registro" element={<RegistroPage />} />
         <Route path="/login" element={<LoginPage onLogin={setUsuario} />} />
         <Route path="/editar/:id" element={<EditarUsuarioPage usuario={usuario} onActualizar={setUsuario} />} />
+        <Route path="/chats" element={<ChatsPage usuario={usuario} />} />
         <Route path="/" element={<StatPage usuario={usuario} />} />
       </Routes>
       <FooterComponent />

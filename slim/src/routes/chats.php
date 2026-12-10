@@ -61,7 +61,7 @@ $app->post('/chats/{user_id}', function (Request $request, Response $response, a
         $db = getDB();
         $db->beginTransaction();
 
-        $stmt = $db->prepare('SELECT id, nombre FROM usuario WHERE id = :id');
+        $stmt = $db->prepare('SELECT id, nombre, is_admin FROM usuario WHERE id = :id');
         $stmt->execute(['id' => $userId]);
         $destinatario = $stmt->fetch();
         if (!$destinatario) {
@@ -88,26 +88,30 @@ $app->post('/chats/{user_id}', function (Request $request, Response $response, a
                 $db->rollBack();
                 return responderChat($response, ['esta_bloqueado' => 'No se pueden enviar mensajes a un chat bloqueado'], 409);
             }
+        }
 
-            $stmt = $db->prepare('SELECT COUNT(*) FROM mensaje WHERE chat_id = :chat_id');
-            $stmt->execute(['chat_id' => $chatId]);
-            $cantidadMensajes = (int) $stmt->fetchColumn();
+        $esAdmin = (int) $request->getAttribute('auth_admin') === 1;
+        if (!$esAdmin && (int) $destinatario['is_admin'] === 1
+            && !in_array($mensaje, ['modificar password', 'dar de baja'], true)) {
+            $db->rollBack();
+            return responderChat($response, [
+                'mensaje' => 'Solo puede enviar "modificar password" o "dar de baja" al administrador',
+            ], 400);
+        }
 
-            // Si hay exactamente un mensaje inicial, solo puede responder el otro participante.
-            if ($cantidadMensajes === 1) {
-                $stmt = $db->prepare(
-                    'SELECT enviado_por FROM mensaje
-                     WHERE chat_id = :chat_id
-                     ORDER BY created_at ASC, id ASC
-                     LIMIT 1'
-                );
-                $stmt->execute(['chat_id' => $chatId]);
-                $emisorInicial = (int) $stmt->fetchColumn();
-                if ($emisorInicial === $logueado) {
-                    $db->rollBack();
-                    return responderChat($response, ['mensaje' => 'El otro usuario debe responder antes de enviar otro mensaje'], 409);
-                }
-            }
+        $stmt = $db->prepare(
+            'SELECT enviado_por FROM mensaje
+             WHERE chat_id = :chat_id
+             ORDER BY created_at DESC, id DESC
+             LIMIT 1'
+        );
+        $stmt->execute(['chat_id' => $chatId]);
+        $ultimoEmisor = $stmt->fetchColumn();
+        if ($ultimoEmisor !== false && (int) $ultimoEmisor === $logueado) {
+            $db->rollBack();
+            return responderChat($response, [
+                'mensaje' => 'El otro usuario debe responder antes de enviar otro mensaje',
+            ], 409);
         }
 
         $stmt = $db->prepare('INSERT INTO mensaje (chat_id, enviado_por, texto) VALUES (:chat_id, :enviado_por, :texto)');
@@ -144,10 +148,12 @@ $app->get('/chats', function (Request $request, Response $response) {
                 c.id,
                 c.nombre,
                 c.descripcion,
+                c.color,
                 c.esta_bloqueado,
                 c.creado_por,
                 c.usuario_id,
                 CASE WHEN c.creado_por = :id_nombre THEN u2.nombre ELSE u1.nombre END AS nombre_otro_usuario,
+                CASE WHEN c.creado_por = :id_admin THEN u2.is_admin ELSE u1.is_admin END AS is_admin_otro_usuario,
                 m.texto AS ultimo_mensaje,
                 m.enviado_por AS ultimo_mensaje_enviado_por,
                 DATE_FORMAT(m.created_at, \'%Y-%m-%dT%H:%i:%sZ\') AS fecha_ultimo_mensaje
@@ -166,6 +172,7 @@ $app->get('/chats', function (Request $request, Response $response) {
         );
         $stmt->execute([
             'id_nombre' => $logueado,
+            'id_admin' => $logueado,
             'id_creador' => $logueado,
             'id_participante' => $logueado,
         ]);
@@ -239,10 +246,12 @@ $app->put('/chats/{user_id}', function (Request $request, Response $response, ar
             return responderChat($response, ['user_id' => 'No existe un chat entre esos usuarios'], 404);
         }
 
-        // Una vez bloqueado, un chat no se puede desbloquear.
-        if ((int) $chat['esta_bloqueado'] === 1 && $bloqueadoSolicitado === 0) {
+        if ((int) $chat['creado_por'] !== $logueado
+            && (array_key_exists('descripcion', $data) || array_key_exists('color', $data))) {
             $db->rollBack();
-            return responderChat($response, ['esta_bloqueado' => 'Un chat bloqueado no se puede desbloquear'], 409);
+            return responderChat($response, [
+                'campos' => 'Solo el usuario que creó el chat puede modificar su descripción y color',
+            ], 401);
         }
 
         // UPDATE dinámico: solo las columnas que llegaron.
