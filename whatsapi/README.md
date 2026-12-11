@@ -34,6 +34,7 @@ npm run dev
 - Sesion: el token y el usuario se guardan en localStorage. Si la API dice que el token vencio, la sesion se cierra sola y lo manda al login
 - boton Z: sin sesion lleva al login; con sesion lleva a /chats?usuario=ID
 - Nombre de usuario: React valida lo que pide la consigna (no vacío, no solo "@", máximo 30). La API además exige solo letras y espacios (de la primera entrega); si no se cumple, el error de la API se muestra debajo del campo
+- Chat sin mensajes: el chat se crea recién al enviar el primer mensaje, como pide la consigna. Si después se borran todos sus mensajes, el chat sigue en "Mis contactos" con el texto "Sin mensajes", para no perder el bloqueo, la descripción ni el color (la consigna muestra el último mensaje "si existe").
 
 ## Como se borran los mensajes
 - Cada burbuja propia incluye el botón `Eliminar`.
