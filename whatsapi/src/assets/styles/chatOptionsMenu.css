@@ -1,0 +1,49 @@
+.menu-chat {
+    position: absolute;
+    right: 10px;
+    top: 58px;
+    z-index: 5;
+    width: 260px;
+    padding: 12px;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.15);
+}
+
+.menu-chat button,
+.acciones-admin button {
+    padding: 7px 10px;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    background: white;
+}
+
+.datos-chat,
+.acciones-admin {
+    display: grid;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.datos-chat label {
+    display: grid;
+    gap: 4px;
+}
+
+.datos-chat input {
+    padding: 6px;
+}
+
+.datos-chat small {
+    color: #b00020;
+}
+
+.selector-color {
+    display: flex;
+    gap: 6px;
+}
+
+.selector-color input[type="color"] {
+    width: 46px;
+}

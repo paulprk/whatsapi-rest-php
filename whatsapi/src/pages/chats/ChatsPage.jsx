@@ -3,6 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import api from '../../utils/api'
 import '../../assets/styles/chats.css'
+import ChatContactsList from '../../components/ChatContactsList'
+import ChatOptionsMenu from '../../components/ChatOptionsMenu'
 
 const obtenerOtroId = (chat, usuarioId) => {
     if (!chat) return null
@@ -17,6 +19,7 @@ function ChatsPage({ usuario }) {
     const navigate = useNavigate()
     const [params] = useSearchParams()
     const [chats, setChats] = useState([])
+    const [chatsCargados, setChatsCargados] = useState(false)
     const [usuarios, setUsuarios] = useState([])
     const [seleccionado, setSeleccionado] = useState(null)
     const [mensajes, setMensajes] = useState([])
@@ -36,6 +39,8 @@ function ChatsPage({ usuario }) {
             setChats(res.data.chats || [])
         } catch {
             toast.error('No se pudieron cargar los chats')
+        } finally {
+            setChatsCargados(true)
         }
     }, [])
 
@@ -92,11 +97,11 @@ function ChatsPage({ usuario }) {
         ? Number(otroUsuario?.is_admin) === 1
         : Number(seleccionado?.is_admin_otro_usuario) === 1
     const esAdmin = Number(usuario?.is_admin) === 1
+    const cantidadCaracteres = Array.from(texto.trim()).length
 
     useEffect(() => {
         const idParam = params.get('usuario')
-        if (!idParam) return
-        if (obtenerOtroId(seleccionado, usuario?.id) === Number(idParam)) return
+        if (!idParam || !chatsCargados) return
         const existente = chats.find((chat) => {
             const id = Number(chat.creado_por) === Number(usuario?.id)
                 ? Number(chat.usuario_id)
@@ -106,21 +111,22 @@ function ChatsPage({ usuario }) {
         if (existente) {
             if (Number(existente.esta_bloqueado) === 1) {
                 setSeleccionado(null)
-                return
+            } else {
+                setSeleccionado(existente)
             }
-            setSeleccionado(existente)
         } else {
             const conocido = usuarios.find((u) => Number(u.id) === Number(idParam))
             setSeleccionado({
                 esNuevo: true,
                 otroId: Number(idParam),
-                nombre: conocido?.nombre || 'Contacto',
+                nombre: conocido?.nombre,
                 descripcion: '',
                 color: null,
                 esta_bloqueado: 0,
             })
         }
-    }, [params, chats, usuarios, usuario, seleccionado])
+        navigate('/chats', { replace: true })
+    }, [params, chats, usuarios, usuario, chatsCargados, navigate])
 
     useEffect(() => {
         if (!seleccionado || seleccionado.esNuevo) {
@@ -158,7 +164,7 @@ function ChatsPage({ usuario }) {
             toast.error('El mensaje no puede estar vacío')
             return
         }
-        if (limpio.length > 255) {
+        if (Array.from(limpio).length > 255) {
             toast.error('El mensaje debe tener un máximo de 255 caracteres')
             return
         }
@@ -267,39 +273,12 @@ function ChatsPage({ usuario }) {
 
     return (
         <main className="chats-layout">
-            <aside className="lista-chats">
-                <h2>Mis contactos</h2>
-                {chats.map((chat) => {
-                    const bloqueado = Number(chat.esta_bloqueado) === 1
-                    return (
-                        <div
-                            className="chat-row"
-                            key={chat.id}
-                            title={chat.descripcion || 'Sin descripción'}
-                        >
-                            <button
-                                type="button"
-                                className={`chat-item ${seleccionado?.id === chat.id ? 'activo' : ''} ${bloqueado ? 'bloqueado' : ''}`}
-                                disabled={bloqueado}
-                                onClick={() => setSeleccionado(chat)}
-                            >
-                                <strong>{chat.nombre_otro_usuario}</strong>
-                                <span>{chat.ultimo_mensaje || 'Sin mensajes'}</span>
-                            </button>
-                            {bloqueado && (
-                                <button
-                                    type="button"
-                                    className="desbloquear-chat"
-                                    onClick={() => handleDesbloquearListado(chat)}
-                                >
-                                    Desbloquear
-                                </button>
-                            )}
-                        </div>
-                    )
-                })}
-                {chats.length === 0 && <p className="sin-chats">No hay chats todavía.</p>}
-            </aside>
+            <ChatContactsList
+                chats={chats}
+                seleccionado={seleccionado}
+                onSeleccionarChat={setSeleccionado}
+                onDesbloquearChat={handleDesbloquearListado}
+            />
 
             <section className="panel-chat">
                 {!seleccionado ? (
@@ -311,35 +290,22 @@ function ChatsPage({ usuario }) {
                             <h2>{nombreOtro}</h2>
                             <button type="button" className="menu-puntos" onClick={() => setMenuAbierto(!menuAbierto)} title="Opciones del chat">⋮</button>
                             {menuAbierto && (
-                                <div className="menu-chat">
-                                    <button type="button" onClick={handleCambiarBloqueo}>
-                                        {Number(seleccionado.esta_bloqueado) === 1 ? 'Desbloquear chat' : 'Bloquear chat'}
-                                    </button>
-                                    {Number(seleccionado.creado_por) === Number(usuario.id) && !seleccionado.esNuevo && (
-                                        <div className="datos-chat">
-                                            <label>
-                                                Descripción
-                                                <input value={descripcion} maxLength={40} onChange={(e) => setDescripcion(e.target.value)} />
-                                                {errores.descripcion && <small>{errores.descripcion}</small>}
-                                            </label>
-                                            <label>
-                                                Color
-                                                <span className="selector-color">
-                                                    <input type="color" value={/^#[0-9A-Fa-f]{6}$/.test(color) ? color : '#ffe082'} onChange={(e) => setColor(e.target.value)} />
-                                                    <input value={color} placeholder="#ffe082" onChange={(e) => setColor(e.target.value)} />
-                                                </span>
-                                                {errores.color && <small>{errores.color}</small>}
-                                            </label>
-                                            <button type="button" onClick={handleGuardarDatosChat}>Guardar datos</button>
-                                        </div>
-                                    )}
-                                    {esAdmin && otroId && !esAdminOtro && (
-                                        <div className="acciones-admin">
-                                            <button type="button" onClick={handleEliminarUsuario}>Eliminar usuario</button>
-                                            <button type="button" onClick={() => navigate(`/editar/${otroId}`)}>Modificar password</button>
-                                        </div>
-                                    )}
-                                </div>
+                                <ChatOptionsMenu
+                                    seleccionado={seleccionado}
+                                    usuario={usuario}
+                                    otroId={otroId}
+                                    esAdminOtro={esAdminOtro}
+                                    esAdmin={esAdmin}
+                                    descripcion={descripcion}
+                                    color={color}
+                                    errores={errores}
+                                    onCambiarBloqueo={handleCambiarBloqueo}
+                                    onDescripcionChange={setDescripcion}
+                                    onColorChange={setColor}
+                                    onGuardarDatosChat={handleGuardarDatosChat}
+                                    onEliminarUsuario={handleEliminarUsuario}
+                                    onModificarPassword={() => navigate(`/editar/${otroId}`)}
+                                />
                             )}
                         </header>
 
@@ -372,7 +338,6 @@ function ChatsPage({ usuario }) {
                                     <input
                                         type="text"
                                         value={texto}
-                                        maxLength={255}
                                         disabled={ultimoEsPropio || (esAdminOtro && !esAdmin)}
                                         placeholder={
                                             esAdminOtro && !esAdmin
@@ -385,6 +350,9 @@ function ChatsPage({ usuario }) {
                                     />
                                     <button type="submit" disabled={ultimoEsPropio || (esAdminOtro && !esAdmin)}>Enviar</button>
                                 </div>
+                                <small className={`contador-mensaje ${cantidadCaracteres > 255 ? 'excedido' : ''}`}>
+                                    {cantidadCaracteres}/255
+                                </small>
                             </form>
                         )}
                     </>

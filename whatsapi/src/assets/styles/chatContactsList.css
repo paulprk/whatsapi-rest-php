@@ -1,0 +1,55 @@
+.lista-chats {
+    border-right: 1px solid #ddd;
+    background: #f8f8f8;
+    padding: 12px;
+}
+
+.lista-chats h2 {
+    margin: 8px 0 12px;
+}
+
+.chat-row {
+    position: relative;
+    margin-bottom: 6px;
+}
+
+.chat-item {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+    padding: 12px;
+    margin-bottom: 0;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+}
+
+.chat-item span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #666;
+}
+
+.chat-item.activo {
+    border-color: var(--verde);
+}
+
+.chat-item.bloqueado {
+    background: #d8d8d8;
+    color: #777;
+    cursor: not-allowed;
+}
+
+.desbloquear-chat {
+    width: 100%;
+    margin-top: 4px;
+    padding: 6px 10px;
+    border: 1px solid #777;
+    border-radius: 6px;
+    background: white;
+    cursor: pointer;
+}
