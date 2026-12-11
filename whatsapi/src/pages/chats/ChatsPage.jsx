@@ -5,6 +5,7 @@ import api from '../../utils/api'
 import '../../assets/styles/chats.css'
 import ChatContactsList from '../../components/ChatContactsList'
 import ChatOptionsMenu from '../../components/ChatOptionsMenu'
+import { confirmar } from '../../utils/confirmar'
 
 const obtenerOtroId = (chat, usuarioId) => {
     if (!chat) return null
@@ -30,6 +31,8 @@ function ChatsPage({ usuario }) {
     const [errores, setErrores] = useState({})
     const [hayMasMensajes, setHayMasMensajes] = useState(true)
     const offsetRef = useRef(0)
+    const headerRef = useRef(null)
+    const menuRef = useRef(null)
     const cargandoHistoriaRef = useRef(false)
     const historiaRequestRef = useRef(0)
 
@@ -111,6 +114,7 @@ function ChatsPage({ usuario }) {
         if (existente) {
             if (Number(existente.esta_bloqueado) === 1) {
                 setSeleccionado(null)
+                toast.info('El chat con ' + existente.nombre_otro_usuario + ' esta bloqueado', { toastId: 'chat-bloqueado' })
             } else {
                 setSeleccionado(existente)
             }
@@ -145,11 +149,30 @@ function ChatsPage({ usuario }) {
         cargarHistoria(seleccionado, 0)
 
         const intervaloHistoria = window.setInterval(() => {
-            if (!document.hidden) cargarHistoria(seleccionado, 0)
+            if (!document.hidden && offsetRef.current === 0) cargarHistoria(seleccionado, 0)
         }, 5000)
 
         return () => window.clearInterval(intervaloHistoria)
     }, [seleccionado, cargarHistoria])
+
+    useEffect(() => {
+        if (headerRef.current) {
+            headerRef.current.style.setProperty('--color-chat', seleccionado?.color || '#ffe082')
+        }
+    }, [seleccionado])
+
+    useEffect(() => {
+        if (!menuAbierto) return
+
+        const cerrarSiEsAfuera = (e) => {
+            if (menuRef.current && !menuRef.current.contains(e.target)) {
+                setMenuAbierto(false)
+            }
+        }
+
+        document.addEventListener('mousedown', cerrarSiEsAfuera)
+        return () => document.removeEventListener('mousedown', cerrarSiEsAfuera)
+    }, [menuAbierto])
 
     const handleCargarAnteriores = () => {
         if (!seleccionado || seleccionado.esNuevo || !hayMasMensajes) return
@@ -191,49 +214,34 @@ function ChatsPage({ usuario }) {
         }
     }
 
-    const handleEliminarMensaje = async (id) => {
-        if (!window.confirm('¿Eliminar este mensaje?')) return
-        try {
-            await api.delete(`/mensajes/${id}`)
-            toast.success('Mensaje eliminado')
-            if (seleccionado && !seleccionado.esNuevo) {
-                await cargarHistoria(seleccionado, 0)
+    const handleEliminarMensaje = (id) => {
+        confirmar('Eliminar este mensaje?', async () => {
+            try {
+                await api.delete(`/mensajes/${id}`)
+                toast.success('Mensaje eliminado')
+                if (seleccionado && !seleccionado.esNuevo) {
+                    await cargarHistoria(seleccionado, 0)
+                }
+                await cargarChats()
+            } catch (err) {
+                toast.error(err.response?.data?.message_id || 'No se pudo eliminar el mensaje')
             }
-            await cargarChats()
-        } catch (err) {
-            toast.error(err.response?.data?.message_id || 'No se pudo eliminar el mensaje')
-        }
+        })
     }
 
-    const handleCambiarBloqueo = async () => {
+    const handleCambiarBloqueo = () => {
         if (!seleccionado || seleccionado.esNuevo) return
-        const bloquear = Number(seleccionado.esta_bloqueado) !== 1
-        try {
-            await api.put(`/chats/${otroId}`, { esta_bloqueado: bloquear })
-            toast.success(bloquear ? 'Chat bloqueado' : 'Chat desbloqueado')
-            setMenuAbierto(false)
-            await cargarChats()
-            setSeleccionado((actual) => ({ ...actual, esta_bloqueado: bloquear ? 1 : 0 }))
-        } catch (err) {
-            toast.error(err.response?.data?.esta_bloqueado || 'No se pudo cambiar el estado del chat')
-        }
-    }
-
-    const handleDesbloquearListado = async (chat) => {
-        const id = obtenerOtroId(chat, usuario?.id)
-        if (!id) return
-        try {
-            await api.put(`/chats/${id}`, { esta_bloqueado: false })
-            toast.success('Chat desbloqueado')
-            await cargarChats()
-            setSeleccionado((actual) => (
-                actual && actual.id === chat.id
-                    ? { ...actual, esta_bloqueado: 0 }
-                    : actual
-            ))
-        } catch (err) {
-            toast.error(err.response?.data?.esta_bloqueado || 'No se pudo desbloquear el chat')
-        }
+        setMenuAbierto(false)
+        confirmar('Bloquear este chat? No se puede deshacer.', async () => {
+            try {
+                await api.put(`/chats/${otroId}`, { esta_bloqueado: true })
+                toast.success('Chat bloqueado')
+                setSeleccionado(null)
+                await cargarChats()
+            } catch (err) {
+                toast.error(err.response?.data?.esta_bloqueado || 'No se pudo bloquear el chat')
+            }
+        })
     }
 
     const handleGuardarDatosChat = async () => {
@@ -256,16 +264,19 @@ function ChatsPage({ usuario }) {
             toast.error(err.response?.data?.descripcion || err.response?.data?.color || 'No se pudo actualizar')
         }
     }
+    const handleEliminarUsuario = () => {
+        if (!otroId) return
+        confirmar('Desea eliminar este usuario?', async () => {
+            try {
+                await api.delete(`/usuarios/${otroId}`)
+                toast.success('Usuario eliminado')
+                setSeleccionado(null)
+                await cargarChats()
+            } catch (err) {
+                toast.error(err.response?.data?.user_id || 'No se pudo eliminar el usuario')
 
-    const handleEliminarUsuario = async () => {
-        if (!otroId || !window.confirm('¿Está seguro de que desea eliminar este usuario?')) return
-        try {
-            await api.delete(`/usuarios/${otroId}`)
-            toast.success('Usuario eliminado')
-            navigate('/')
-        } catch (err) {
-            toast.error(err.response?.data?.user_id || 'No se pudo eliminar el usuario')
-        }
+            }
+        })
     }
 
     const ultimoEsPropio = mensajes.length > 0 &&
@@ -277,7 +288,6 @@ function ChatsPage({ usuario }) {
                 chats={chats}
                 seleccionado={seleccionado}
                 onSeleccionarChat={setSeleccionado}
-                onDesbloquearChat={handleDesbloquearListado}
             />
 
             <section className="panel-chat">
@@ -285,28 +295,30 @@ function ChatsPage({ usuario }) {
                     <div className="chat-vacio">Seleccione un chat o un contacto</div>
                 ) : (
                     <>
-                        <header className="chat-header" style={{ backgroundColor: seleccionado.color || '#ffe082' }}>
+                        <header ref={headerRef} className="chat-header">
                             <button type="button" onClick={handleCargarAnteriores} title="Cargar mensajes anteriores">▲</button>
                             <h2>{nombreOtro}</h2>
-                            <button type="button" className="menu-puntos" onClick={() => setMenuAbierto(!menuAbierto)} title="Opciones del chat">⋮</button>
-                            {menuAbierto && (
-                                <ChatOptionsMenu
-                                    seleccionado={seleccionado}
-                                    usuario={usuario}
-                                    otroId={otroId}
-                                    esAdminOtro={esAdminOtro}
-                                    esAdmin={esAdmin}
-                                    descripcion={descripcion}
-                                    color={color}
-                                    errores={errores}
-                                    onCambiarBloqueo={handleCambiarBloqueo}
-                                    onDescripcionChange={setDescripcion}
-                                    onColorChange={setColor}
-                                    onGuardarDatosChat={handleGuardarDatosChat}
-                                    onEliminarUsuario={handleEliminarUsuario}
-                                    onModificarPassword={() => navigate(`/editar/${otroId}`)}
-                                />
-                            )}
+                            <div ref={menuRef}>
+                                <button type="button" className="menu-puntos" onClick={() => setMenuAbierto(!menuAbierto)} title="Opciones del chat">⋮</button>
+                                {menuAbierto && (
+                                    <ChatOptionsMenu
+                                        seleccionado={seleccionado}
+                                        usuario={usuario}
+                                        otroId={otroId}
+                                        esAdminOtro={esAdminOtro}
+                                        esAdmin={esAdmin}
+                                        descripcion={descripcion}
+                                        color={color}
+                                        errores={errores}
+                                        onCambiarBloqueo={handleCambiarBloqueo}
+                                        onDescripcionChange={setDescripcion}
+                                        onColorChange={setColor}
+                                        onGuardarDatosChat={handleGuardarDatosChat}
+                                        onEliminarUsuario={handleEliminarUsuario}
+                                        onModificarPassword={() => navigate(`/editar/${otroId}`)}
+                                    />
+                                )}
+                            </div>
                         </header>
 
                         <div className="mensajes" onScroll={(e) => {

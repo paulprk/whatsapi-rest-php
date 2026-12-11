@@ -20,13 +20,13 @@
 }
 
 .navbar-login {
-    background-color: var(--verde);
+    background-color: var(--boton);
     color: white;
     font-weight: 600;
 }
 
 .navbar-login:hover {
-    background-color: var(--verde-oscuro);
+    background-color: var(--boton-hover);
 }
 
 .navbar-boton {

@@ -1,0 +1,25 @@
+.confirmar p {
+    margin: 0 0 10px;
+}
+
+.confirmar-botones {
+    display: flex;
+    gap: 8px;
+}
+
+.confirmar-si,
+.confirmar-no {
+    padding: 6px 14px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.confirmar-si {
+    background-color: #d93025;
+    color: white;
+}
+
+.confirmar-no {
+    background-color: #e0e0e0;
+}

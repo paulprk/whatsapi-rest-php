@@ -246,12 +246,18 @@ $app->put('/chats/{user_id}', function (Request $request, Response $response, ar
             return responderChat($response, ['user_id' => 'No existe un chat entre esos usuarios'], 404);
         }
 
-        if ((int) $chat['creado_por'] !== $logueado
-            && (array_key_exists('descripcion', $data) || array_key_exists('color', $data))) {
+        // Solo el creador del chat puede cambiar la descripción y el color
+        if ((int) $chat['creado_por'] !== $logueado && (array_key_exists('descripcion', $data) || array_key_exists('color', $data))) {
             $db->rollBack();
             return responderChat($response, [
                 'campos' => 'Solo el usuario que creó el chat puede modificar su descripción y color',
             ], 401);
+        }
+
+        // Una vez bloqueado, un chat no se puede desbloquear.
+        if ((int) $chat['esta_bloqueado'] === 1 && $bloqueadoSolicitado === 0) {
+            $db->rollBack();
+            return responderChat($response, ['esta_bloqueado' => 'Un chat bloqueado no se puede desbloquear'], 409);
         }
 
         // UPDATE dinámico: solo las columnas que llegaron.

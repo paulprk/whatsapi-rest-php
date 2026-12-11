@@ -96,7 +96,7 @@ La API responde siempre JSON, incluidos los errores de rutas inexistentes (404) 
 | `username`, `password`, `nombre`, `es_publico`, `mensaje`, `descripcion`, `color`, `esta_bloqueado`, `search`, `order`, `limit`, `offset`, `quantity` | El dato enviado en ese campo no es válido o no se pudo usar |
 | `user_id`, `message_id` | El id de la URL es inválido, no existe, o el usuario no tiene permiso sobre él |
 | `token` | Falta el token, es inválido o está vencido |
-| `campos` | No se envió ningún campo para modificar |
+| `campos` | No se envió ningún campo para modificar, o no tiene permiso para modificar esos campos |
 | `base_de_datos` | Falló la conexión o la consulta |
 
 Si las credenciales del login son incorrectas, el error aparece en `username` y en `password`, para no revelar cuál de los dos falló.
@@ -149,24 +149,26 @@ Un chat une a dos usuarios (`creado_por` y `usuario_id`) y se busca sin importar
 **`POST /chats/{user_id}`**: cuerpo `{"mensaje": "..."}` (1 a 255 caracteres).
 
 - Si no existe un chat entre los dos, se crea con el nombre del destinatario como nombre del chat y la descripción vacía, y se guarda el primer mensaje.
-- Si el chat tiene **un solo mensaje**, solo puede escribir el otro usuario hasta que responda (409 si vuelve a escribir quien envió el primero).
-- Si el chat tiene dos mensajes o más, cualquiera de los dos puede escribir.
+- No se pueden enviar dos mensajes seguidos: hay que esperar que el otro usuario responda (409).
+- Si el destinatario es administrador y quien envía no lo es, solo se aceptan los textos "modificar password" o "dar de baja" (400).
 - Si el chat está bloqueado no se pueden enviar mensajes (409).
 - No se puede enviar un mensaje a uno mismo (400). Si `user_id` no existe, 404.
 - Responde con `chat_id` y `mensaje_id` del mensaje creado.
 
-**`GET /chats`**: lista los chats donde participa el usuario logueado (los que creó y los que le abrieron), ordenados por la fecha del último mensaje, del más reciente al más antiguo. Cada chat incluye `id`, `nombre`, `descripcion`, `esta_bloqueado`, `creado_por`, `usuario_id`, `nombre_otro_usuario` y el último mensaje (`ultimo_mensaje`, `ultimo_mensaje_enviado_por` y `fecha_ultimo_mensaje`), sea enviado o recibido. Si un chat no tiene mensajes, el último mensaje es `null`.
+**`GET /chats`**: lista los chats donde participa el usuario logueado (los que creó y los que le abrieron), ordenados por la fecha del último mensaje, del más reciente al más antiguo. Cada chat incluye `id`, `nombre`, `descripcion`, `esta_bloqueado`, `creado_por`, `usuario_id`, `nombre_otro_usuario`, `color`, `is_admin_otro_usuario` y el último mensaje (`ultimo_mensaje`, `ultimo_mensaje_enviado_por` y `fecha_ultimo_mensaje`), sea enviado o recibido. Si un chat no tiene mensajes, el último mensaje es `null`.
 
 **`PUT /chats/{user_id}`**: se envían solo los campos a modificar (al menos uno).
 
 | Campo | Regla |
 |---|---|
 | `nombre` | Letras, números y espacios. Entre 3 y 15 caracteres |
-| `descripcion` | Letras, números y espacios. Entre 20 y 40 caracteres |
-| `color` | Hexadecimal de 3 o 6 dígitos con `#`, por ejemplo `#F80` o `#FF8800` |
-| `esta_bloqueado` | `true` o `false`. Puede bloquearse y desbloquearse mientras participe el usuario |
+| `descripcion` | Vacía, o letras, números y espacios entre 20 y 40 caracteres |
+| `color` | Vacío, o hexadecimal de 3 o 6 dígitos con `#`, por ejemplo `#F80` o `#FF8800` |
+| `esta_bloqueado` | `true` o `false`. Una vez bloqueado, un chat **no se puede desbloquear** (409) |
 
 Si no existe un chat entre el usuario logueado y `user_id`, responde 404.
+
+Solo el usuario que creó el chat puede modificar `descripcion` y `color` (401). El nombre y el bloqueo los puede cambiar cualquiera de los dos.
 
 **`GET /chats/{user_id}/historia/{quantity}`**: devuelve hasta `quantity` mensajes del chat entre el usuario logueado y `user_id`, del más antiguo al más reciente, **tanto enviados como recibidos**. Cada mensaje incluye `id`, `texto`, `fecha_creacion` y `enviado_por`.
 

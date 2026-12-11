@@ -14,7 +14,7 @@
 
 .paginacion button {
     padding: 6px 14px;
-    background-color: var(--verde);
+    background-color: var(--boton);
     color: white;
     border: none;
     border-radius: 6px;
@@ -29,7 +29,7 @@
 }
 
 .paginacion button:hover:not(:disabled) {
-    background-color: var(--verde-oscuro);
+    background-color: var(--boton-hover);
 }
 
 .filtros {
@@ -58,11 +58,15 @@
 
 .chat {
     padding: 5px 10px;
-    background-color: var(--verde);
+    background-color: var(--boton);
     color: white;
     border: none;
     border-radius: 6px;
     cursor: pointer;
+}
+
+.chat:hover {
+    background-color: var(--boton-hover);
 }
 
 table {

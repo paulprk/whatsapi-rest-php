@@ -154,10 +154,13 @@ function validarDescripcionChat($descripcion): ?string
 }
 
 /**
- * Color en hexadecimal de 3 o 6 dígitos, con #: por ejemplo #F80 o #FF8800.
+ * Color en hexadecimal de 3 o 6 dígitos, con #: por ejemplo #F80 o #FF8800
  */
 function validarColor($color): ?string
 {
+    if ($color === '') {
+        return null;       // vacío está permitido (la consigna lo admite)
+    }
     if (!is_string($color) || !preg_match('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/', $color)) {
         return 'Debe ser un código hexadecimal de 3 o 6 dígitos, por ejemplo #F80 o #FF8800';
     }

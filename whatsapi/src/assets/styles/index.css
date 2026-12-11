@@ -3,6 +3,8 @@
   --verde-oscuro: #075e54;
   --fondo: #f0f2f5;
   --texto: #1f2328;
+  --boton: #1f2328;
+  --boton-hover: #3a3f45;
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
   color: var(--texto);
   background: var(--fondo);

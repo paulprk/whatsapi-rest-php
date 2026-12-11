@@ -39,7 +39,7 @@
 }
 
 .form button {
-  background-color: var(--verde);
+  background-color: var(--boton);
   color: white;
   border: none;
   padding: 12px;
@@ -51,7 +51,7 @@
 }
 
 .form button:hover {
-  background-color: var(--verde-oscuro);
+  background-color: var(--boton-hover);
 }
 
 .error {

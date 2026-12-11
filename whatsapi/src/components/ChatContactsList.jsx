@@ -1,6 +1,6 @@
 import '../assets/styles/chatContactsList.css'
 
-function ChatContactsList({ chats, seleccionado, onSeleccionarChat, onDesbloquearChat }) {
+function ChatContactsList({ chats, seleccionado, onSeleccionarChat }) {
     return (
         <aside className="lista-chats">
             <h2>Mis contactos</h2>
@@ -17,15 +17,6 @@ function ChatContactsList({ chats, seleccionado, onSeleccionarChat, onDesbloquea
                             <strong>{chat.nombre_otro_usuario}</strong>
                             <span>{chat.ultimo_mensaje || 'Sin mensajes'}</span>
                         </button>
-                        {bloqueado && (
-                            <button
-                                type="button"
-                                className="desbloquear-chat"
-                                onClick={() => onDesbloquearChat(chat)}
-                            >
-                                Desbloquear
-                            </button>
-                        )}
                     </div>
                 )
             })}

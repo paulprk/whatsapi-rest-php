@@ -19,7 +19,7 @@ function ChatOptionsMenu({
     return (
         <div className="menu-chat">
             <button type="button" onClick={onCambiarBloqueo}>
-                {Number(seleccionado.esta_bloqueado) === 1 ? 'Desbloquear chat' : 'Bloquear chat'}
+                Bloquear chat
             </button>
             {Number(seleccionado.creado_por) === Number(usuario.id) && !seleccionado.esNuevo && (
                 <div className="datos-chat">

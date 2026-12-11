@@ -1,7 +1,16 @@
+#root:has(.chats-layout) {
+    height: 100vh;
+}
+
+#root:has(.chats-layout) .footer {
+    margin-top: 0;
+}
+
 .chats-layout {
     display: grid;
     grid-template-columns: 280px 1fr;
-    min-height: 600px;
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
     padding: 0;
 }
 
@@ -23,6 +32,7 @@
     gap: 10px;
     padding: 0 14px;
     position: relative;
+    background-color: var(--color-chat, #ffe082);
 }
 
 .chat-header h2 {
@@ -48,7 +58,8 @@
 }
 
 .mensajes {
-    height: 430px;
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
@@ -116,14 +127,21 @@
 
 .entrada-mensaje button,
 .acciones-solicitud button {
-    background: var(--verde);
+    background: var(--boton);
     color: white;
     border: 0;
     border-radius: 6px;
+    cursor: pointer;
+}
+
+.entrada-mensaje button:hover:not(:disabled),
+.acciones-solicitud button:hover {
+    background: var(--boton-hover);
 }
 
 .entrada-mensaje button:disabled {
     background: #aaa;
+    cursor: not-allowed;
 }
 
 .acciones-solicitud {
